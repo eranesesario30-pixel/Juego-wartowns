@@ -6192,6 +6192,27 @@ body.tab-open #storeOverlay, body.tab-open #friendsOverlay, body.tab-open #event
 #gameScreen[data-mode="nb_maya"]{ background-image:radial-gradient(circle at 50% 0%, rgba(188,240,208,.26), transparent 55%), radial-gradient(circle at 50% 100%, rgba(188,240,208,.16), transparent 60%) !important; background-color:rgb(46,62,52) !important; }
 #gameScreen[data-mode="nb_tren"]{ background-image:radial-gradient(circle at 50% 0%, rgba(240,145,121,.26), transparent 55%), radial-gradient(circle at 50% 100%, rgba(240,145,121,.16), transparent 60%) !important; background-color:rgb(42,22,17) !important; }
 </style>
+<style>
+/* ===== Regalos (pantalla aparte) ===== */
+.lobby-header-panel .lobby-gift-btn{order:4;position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:50%;font-size:17px;line-height:1;cursor:pointer;color:#fff;
+  background:radial-gradient(circle at 35% 28%,#ff8f6b,#e0452b 55%,#8e1d0e 100%);border:2px solid #f0c64a;box-shadow:0 3px 0 #070f24, inset 0 2px 2px rgba(255,255,255,.4);}
+.lobby-gift-badge{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ff2d2d;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-sizing:border-box;}
+.lobby-header-panel .lobby-settings-corner-btn{order:5 !important;}
+#giftsOverlay{position:fixed;inset:0;z-index:300;background:rgba(10,6,20,.8);display:flex;align-items:center;justify-content:center;padding:16px;}
+.gifts-card{position:relative;width:100%;max-width:380px;max-height:82vh;display:flex;flex-direction:column;gap:12px;padding:18px 14px 14px;border-radius:22px;
+  background:linear-gradient(180deg,#2c4880 0%,#172b55 60%,#0e1c3b 100%);border:3px solid #f0c64a;box-shadow:0 6px 0 #070f24,0 14px 28px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.18);}
+.gifts-title{text-align:center;font-family:'Archivo Black',sans-serif;font-size:20px;color:#ffe9a8;text-shadow:0 2px 0 rgba(0,0,0,.5);}
+.gifts-list{flex:1;min-height:90px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:2px;}
+.gifts-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(0,0,0,.28);border:1.5px solid rgba(255,255,255,.14);}
+.gifts-row .fr2-av{flex:0 0 auto;}
+.gifts-row .gname{flex:1;min-width:0;font-weight:800;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gifts-row .gico{font-size:22px;}
+.gifts-actions{display:flex;gap:10px;}
+.gifts-btn{flex:1;border:2px solid #fbc02c;border-radius:22px;padding:12px 8px;font-size:15px;font-weight:900;letter-spacing:.5px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45);cursor:pointer;}
+.gifts-btn.recv{background:linear-gradient(180deg,#46e04a,#12a51c);box-shadow:0 3px 0 #0b6a12,inset 0 2px 0 rgba(255,255,255,.4);}
+.gifts-btn.send{background:linear-gradient(180deg,#4aa8ff,#1c62c9);box-shadow:0 3px 0 #0f3d85,inset 0 2px 0 rgba(255,255,255,.4);}
+.gifts-btn:disabled{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);box-shadow:none;color:#a9c0e6;text-shadow:none;cursor:default;}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;">
@@ -6402,6 +6423,7 @@ body.tab-open #storeOverlay, body.tab-open #friendsOverlay, body.tab-open #event
 
     <div class="lobby-header-panel">
       <button class="lobby-settings-corner-btn" onclick="openSettings()" title="Ajustes">⚙️</button>
+      <button class="lobby-gift-btn" id="lobbyGiftBtn" onclick="openGifts()" title="Regalos">🎁<span class="lobby-gift-badge" id="lobbyGiftBadge" style="display:none;">0</span></button>
     <div class="lobby-economy-row">
       <div class="lobby-economy">
         <div class="econ-chip" title="Oro">
@@ -6455,6 +6477,18 @@ body.tab-open #storeOverlay, body.tab-open #friendsOverlay, body.tab-open #event
         <span class="lab-ico"><span class="lab-gift">🎁</span></span>
         <span class="lab-ribbon"><span class="lab-reward"><span id="lobbyAdBtnIcon"></span><span id="lobbyAdBtnAmt"></span></span></span>
       </button>
+    </div>
+
+    <div id="giftsOverlay" style="display:none;" onclick="if(event.target===this) closeGifts();">
+      <div class="gifts-card">
+        <button class="profile-close" onclick="closeGifts()">✕</button>
+        <div class="gifts-title">🎁 Regalos</div>
+        <div class="gifts-list" id="giftsList"></div>
+        <div class="gifts-actions">
+          <button class="gifts-btn recv" id="giftsRecvBtn" onclick="giftsReceiveAll()">Recibir</button>
+          <button class="gifts-btn send" id="giftsSendBtn" onclick="giftsSendAll()">Enviar</button>
+        </div>
+      </div>
     </div>
 
     <div id="dailyRewardOverlay" style="display:none;" onclick="if(event.target===this) closeDailyRewardModal();">
@@ -13624,7 +13658,7 @@ function rollBothDice(){
   rolling = true;
   const stepsLeft = META_INDEX - p.position;
   const _swamp = !!p.swamp && !p.frozen;
-  const nearGoal = (!p.frozen && stepsLeft>0 && stepsLeft<=10) || _swamp;
+  const nearGoal = (!twinOn() && !p.frozen && stepsLeft>0 && stepsLeft<=10) || _swamp;   // Batalla: con dos fichas siempre van los dos dados (la otra ficha puede usar el que sobre)
   if(_swamp) p.swamp = false; // el pantano se gasta en esta tirada
   singleDieTurn = nearGoal; singleDieColor = p.color;
   dice = [1,1]; usedDie=[false, nearGoal ? true : false]; armMode=null;
@@ -20386,21 +20420,10 @@ function renderFriendsList(){
   const now = Date.now();
   list.innerHTML = friends.map((f)=>{
     const i = allFriends.indexOf(f);
-    const canSend = !f.lastSentAt || (now-f.lastSentAt)>=86400000;
-    let act = '';
-    if(f.pendingGift){
-      act = `<button class="fr2-act" onclick="claimAndReturnGift(${i})">RECLAMAR 🎁</button>`;
-    } else if(canSend){
-      act = `<button class="fr2-act" onclick="sendGiftToFriend(${i})">REGALO 🎁</button>`;
-    } else {
-      const hrsLeft = Math.ceil((86400000-(now-f.lastSentAt))/3600000);
-      act = `<button class="fr2-act sent" disabled>Enviado (${hrsLeft}h)</button>`;
-    }
     return `
     <div class="fr2-row">
       <div class="fr2-av" style="cursor:pointer;overflow:visible;" onclick="openFriendInfo('${escapeHtml(f.id)}')">${friendAvHTML(f.id)}${friendsOnline[f.id] ? '<span class="fr2-dot"></span>' : ''}</div>
-      <div class="fr2-info" style="cursor:pointer;" onclick="openFriendInfo('${escapeHtml(f.id)}')"><div class="fr2-name">${escapeHtml(friendName(f.id))}</div><div class="fr2-sub">${friendsOnline[f.id] ? '<b style="color:#6dff9a">● En línea</b>' : 'Desconectado'}${f.pendingGift ? ' · te envió un regalo' : ''}</div></div>
-      ${act}
+      <div class="fr2-info" style="cursor:pointer;" onclick="openFriendInfo('${escapeHtml(f.id)}')"><div class="fr2-name">${escapeHtml(friendName(f.id))}</div><div class="fr2-sub">${friendsOnline[f.id] ? '<b style="color:#6dff9a">● En línea</b>' : 'Desconectado'}</div></div>
       <button class="fr2-x" onclick="removeFriend(${i})">✕</button>
     </div>`;
   }).join('');
@@ -20408,11 +20431,65 @@ function renderFriendsList(){
 }
 
 function updateFriendsBadge(){
-  const friends = profileStats.friends || [];
-  const pending = friends.filter(f=>f.pendingGift).length;
+  const pending = (profileStats.friends||[]).filter(f=>f.pendingGift).length;
   const badge = document.getElementById('friendsNavBadge');
-  if(badge) badge.style.display = pending>0 ? 'flex' : 'none';
-  if(badge) badge.textContent = pending;
+  if(badge){ badge.style.display='none'; }
+  const gb = document.getElementById('lobbyGiftBadge');
+  if(gb){ gb.style.display = pending>0 ? 'flex' : 'none'; gb.textContent = pending; }
+  try{ const o=document.getElementById('giftsOverlay'); if(o && o.style.display!=='none') renderGifts(); }catch(e){}
+}
+
+function _giftsCanSend(f,now){ return !f.lastSentAt || (now-f.lastSentAt)>=86400000; }
+function renderGifts(){
+  const friends = profileStats.friends || [];
+  const now = Date.now();
+  const pend = friends.filter(f=>f.pendingGift);
+  const list = document.getElementById('giftsList');
+  list.innerHTML = pend.map(f=>`<div class="gifts-row"><div class="fr2-av" style="overflow:visible;">${friendAvHTML(f.id)}</div><div class="gname">${escapeHtml(friendName(f.id))}</div><span class="gico">🎁</span></div>`).join('');
+  const rb = document.getElementById('giftsRecvBtn');
+  rb.disabled = pend.length===0;
+  const sb = document.getElementById('giftsSendBtn');
+  const todo = friends.filter(f=>_giftsCanSend(f,now));
+  const allSent = friends.length>0 && todo.length===0;
+  sb.disabled = friends.length===0 || allSent;
+  sb.textContent = allSent ? 'Enviado' : 'Enviar';
+}
+function openGifts(){
+  try{ loadFriendCards(); }catch(e){}
+  renderGifts();
+  document.getElementById('giftsOverlay').style.display='flex';
+}
+function closeGifts(){ document.getElementById('giftsOverlay').style.display='none'; }
+
+async function giftsReceiveAll(){
+  const rb = document.getElementById('giftsRecvBtn');
+  if(rb.disabled) return;
+  rb.disabled = true;
+  const pend = (profileStats.friends||[]).filter(f=>f.pendingGift);
+  let got = 0;
+  for(const f of pend){
+    const rg = await ECO.act('eco_gift_claim', {id:f.id});
+    if(!rg) continue;
+    profileStats.goldEarned += 100; got++;
+    f.pendingGift = false;
+    try{ if(_giftInbox) _giftInbox.delete(String(f.id).toLowerCase()); }catch(e){}
+  }
+  if(got){ await saveProfile(); sfxCoin(); }
+  updateFriendsBadge(); renderGifts();
+  try{ renderFriendsList(); }catch(e){}
+}
+async function giftsSendAll(){
+  const sb = document.getElementById('giftsSendBtn');
+  if(sb.disabled) return;
+  sb.disabled = true;
+  const now = Date.now();
+  const todo = (profileStats.friends||[]).filter(f=>_giftsCanSend(f,now));
+  for(const f of todo){
+    const r = await ECO.act('eco_gift_send', {to:f.id});
+    if(r) f.lastSentAt = now;
+  }
+  await saveProfile();
+  renderGifts();
 }
 
 let _giftInbox = null;   // ids de quienes me mandaron un regalo sin cobrar (lo dice el servidor)
@@ -20429,35 +20506,6 @@ async function giftInboxRefresh(){
     try{ const fo = document.getElementById('friendsList'); if(fo && fo.offsetParent) renderFriendsList(); }catch(e){}
   }catch(e){}
   if(!_giftInboxTimer) _giftInboxTimer = setInterval(giftInboxRefresh, 45000);
-}
-
-async function sendGiftToFriend(idx){
-  const friends = profileStats.friends || [];
-  const f = friends[idx];
-  if(!f) return;
-  const now = Date.now();
-  if(f.lastSentAt && (now-f.lastSentAt)<86400000) return;
-  const r = await ECO.act('eco_gift_send', {to:f.id});   // el servidor le entrega el regalo a tu amigo
-  if(!r) return;
-  f.lastSentAt = now;
-  await saveProfile();
-  lobbyToast(`🎁 ¡Le mandaste un regalo a ${friendName(f.id)}!`);
-  renderFriendsList();
-}
-
-async function claimAndReturnGift(idx){
-  const friends = profileStats.friends || [];
-  const f = friends[idx];
-  if(!f || !f.pendingGift) return;
-  const rg = await ECO.act('eco_gift_claim', {id:f.id});   // el servidor revisa que el regalo exista y da los 100 con tope diario
-  if(!rg){ giftInboxRefresh(); return; }
-  profileStats.goldEarned += 100;
-  f.pendingGift = false;
-  try{ if(_giftInbox) _giftInbox.delete(String(f.id).toLowerCase()); }catch(e){}
-  await saveProfile();
-  sfxCoin();
-  lobbyToast(`🎁 ¡Cobraste 100 de oro del regalo de ${friendName(f.id)}!`);
-  renderFriendsList();
 }
 
 async function addFriendById(){
