@@ -13,7 +13,7 @@ local AD_LADDER = {
   { "diamond", 30 }, { "gold", 2000 }, { "diamond", 50 }, { "gold", 2500 },
 }
 local AD_DAILY_DIAMOND_LIMIT = 8
-local AD_DAILY_MAX = 30        -- tope de videos que se pagan por dia
+local AD_DAILY_MAX = 8         -- tope de videos que se pagan por dia (8 al dia)
 local AD_MIN_GAP = 20          -- segundos minimos entre un video y otro
 
 local function now_ms() return os.time() * 1000 end

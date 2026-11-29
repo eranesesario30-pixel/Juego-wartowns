@@ -7486,7 +7486,7 @@ function stopAllGameAudio(){
   try{ if(typeof diceRollAudioEl!=='undefined' && diceRollAudioEl){ diceRollAudioEl.pause(); diceRollAudioEl.currentTime = 0; } }catch(e){}
   try{ if(audioCtx && audioCtx.state==='running' && !document.hidden){ audioCtx.suspend().then(()=>audioCtx.resume()).catch(()=>{}); } }catch(e){}
 }
-const BUILD_VERSION = '1316';
+const BUILD_VERSION = '1318';
 (function(){ const set=()=>{ const el=document.getElementById('buildVersionLabel'); if(el) el.textContent='v'+BUILD_VERSION; const sv=document.getElementById('settingsVersion'); if(sv) sv.textContent='Versión '+BUILD_VERSION; }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',set); else set(); })();
 
 // Qué color te toca jugar a VOS en esta partida — en modo local
@@ -16622,7 +16622,7 @@ const ECO = (function(){
     sin_saldo:'No te alcanza el saldo.', sin_mas_cambios:'Ya no puedes cambiar más dados esta partida.', apuesta_invalida:'Esa apuesta no existe.', apuesta_activa:'Tienes una partida con apuesta en curso. Espera a que termine.',
     ya_lo_tienes:'Ya lo tienes.', solo_pase:'Es exclusivo del Parche Pass.', solo_anforas:'Solo se consigue con las ánforas.', retirado:'Ya no está a la venta.',
     no_se_vende:'No está a la venta.', no_existe:'No existe.', ya_reclamado:'Ya lo reclamaste.', faltan_puntos:'Todavía te faltan puntos.', sin_premium:'Necesitas el Parche Pass Premium.',
-    sin_completar:'Todavía no lo completas.', no_es_de_hoy:'Ese desafío ya no es de hoy.', muy_rapido:'Más despacio, inténtalo en unos segundos.', tope_diario:'Llegaste al tope de hoy.',
+    sin_completar:'Todavía no lo completas.', no_es_de_hoy:'Ese desafío ya no es de hoy.', muy_rapido:'Más despacio, inténtalo en unos segundos.', tope_diario:'Ya viste los 8 videos de hoy. Vuelve mañana.',
     no_hay_anfora:'No hay ánfora ahí.', no_esta_lista:'El ánfora todavía no está lista.', ya_iniciada:'Esa ánfora ya empezó.', ya_hay_una:'Ya tienes una ánfora desbloqueándose.',
     no_esta_abriendo:'Esa ánfora no se está abriendo.', todavia_no:'Todavía no es ese día.', ya_abierta:'Esa puerta ya está abierta.', ocupado:'El servidor está ocupado, inténtalo de nuevo.',
     red:'Sin conexión con el servidor. No se cobró nada.', no_hay_regalo:'Ese regalo ya no está.', ya_enviado:'Ya le mandaste un regalo hoy.', sin_sesion:'Tu sesión expiró. Cierra y abre el juego.', pedido_invalido:'Pedido no válido.'
@@ -16684,7 +16684,7 @@ const ECO = (function(){
     }
     const a = asObj(eco.ads);
     ps.adsToday = { date:a.day||'', n:Number(a.n)||0 };
-    adLadderStep = Number(a.step)||0; ps.adLadderStep = adLadderStep;
+    adLadderStep = (a.day===ECO.today()) ? (Number(a.step)||0) : 0; ps.adLadderStep = adLadderStep;
     const d = asObj(eco.daily);
     dailyRewardLastClaim = d.last || ''; dailyRewardStreak = Number(d.streak)||0;
     try{ localStorage.setItem('pachisDailyReward', JSON.stringify({lastClaim:dailyRewardLastClaim, streak:dailyRewardStreak})); }catch(e){}
@@ -16953,7 +16953,8 @@ const ECO_SIM = (function(){
     },
     eco_ad_claim(){
       const t = day();
-      if(d.ads.day!==t){ d.ads.day = t; d.ads.n = 0; }
+      if(d.ads.day!==t){ d.ads.day = t; d.ads.n = 0; d.ads.step = 0; }
+      if(d.ads.n >= AD_DAILY_DIAMOND_LIMIT) return fail('tope_diario');
       const step = AD_LADDER[d.ads.step % AD_LADDER.length];
       const over = d.ads.n >= AD_DAILY_DIAMOND_LIMIT;
       const out = {};
@@ -19252,6 +19253,9 @@ function renderAdLadder(){
   // Botón chiquito en el lobby (al lado del oro/diamantes) — muestra el
   // paso actual de la escalera, para cobrar sin tener que entrar a la
   // Tienda primero.
+  const adOver = adPathState().over;
+  const lobbyBtn = document.getElementById('lobbyAdBtn');
+  if(lobbyBtn) lobbyBtn.style.display = adOver ? 'none' : '';
   const curStep = AD_LADDER[adLadderStep];
   const lobbyIcon = document.getElementById('lobbyAdBtnIcon');
   const lobbyAmt = document.getElementById('lobbyAdBtnAmt');
@@ -19265,7 +19269,7 @@ function renderAdLadder(){
   const box = document.getElementById('adLadder');
   if(!box) return;
   box.innerHTML = AD_LADDER.map((step,i)=>{
-    const state = i<adLadderStep ? 'done' : (i===adLadderStep ? 'current' : 'locked');
+    const state = adOver ? 'done' : (i<adLadderStep ? 'done' : (i===adLadderStep ? 'current' : 'locked'));
     const icon = step.type==='diamond' ? '💎' : GOLD_COIN_ICON;
     const onclick = state==='current' ? `onclick="watchAdStep()"` : '';
     const sparkles = state==='current' ? `<span class="ad-slot-sparkle a">✨</span><span class="ad-slot-sparkle b">✨</span>` : '';
@@ -19301,7 +19305,7 @@ function renderAdPath(){
   const ov = document.getElementById('adPathOverlay');
   if(!ov || ov.style.display==='none') return;
   const st = adPathState();
-  document.getElementById('apSub').innerHTML = 'Diamantes por video hoy: <b>' + Math.min(st.n, AD_DAILY_DIAMOND_LIMIT) + '/' + AD_DAILY_DIAMOND_LIMIT + '</b>';
+  document.getElementById('apSub').innerHTML = (st.over ? 'Ya viste los 8 videos de hoy. ¡Vuelve mañana!' : 'Videos de hoy: <b>' + Math.min(st.n, AD_DAILY_DIAMOND_LIMIT) + '/' + AD_DAILY_DIAMOND_LIMIT + '</b>');
   const ROW = 132, N = AD_LADDER.length, xs = [28,72];
   const track = document.getElementById('apTrack');
   // la parada 1 va ABAJO y la 8 ARRIBA: el camino sube
@@ -19311,9 +19315,9 @@ function renderAdPath(){
   for(let i=1;i<N;i++){ const a=pts[i-1], b=pts[i], my=(a[1]+b[1])/2; d += ' C'+a[0]+' '+my+', '+b[0]+' '+my+', '+b[0]+' '+b[1]; }
   const svg = '<svg class="ap-svg" style="height:'+(N*ROW)+'px" viewBox="0 0 100 '+(N*ROW)+'" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="'+d+'" fill="none" stroke="#ffe08a" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
   const stops = AD_LADDER.map((step,i)=>{
-    const state = i<adLadderStep ? 'done' : (i===adLadderStep ? 'current' : 'locked');
-    const shownType = (step.type==='diamond' && st.over) ? 'gold' : step.type;
-    const shownAmt = (step.type==='diamond' && st.over) ? 100 : step.amount;
+    const state = st.over ? 'done' : (i<adLadderStep ? 'done' : (i===adLadderStep ? 'current' : 'locked'));
+    const shownType = step.type;
+    const shownAmt = step.amount;
     const img = '<img data-game-img="'+(shownType==='diamond'?'diamond':'coin')+'" alt="" draggable="false">';
     const fin = i===N-1 ? ' ap-final' : '';
     return '<div class="ap-stop '+state+fin+'" style="left:'+xs[i%2]+'%;top:'+(rowOf(i)*ROW)+'px">'
@@ -19329,6 +19333,7 @@ function renderAdPath(){
 }
 
 function watchAdStep(){
+  if(adPathState().over){ lobbyToast('Ya viste los 8 videos de hoy. Vuelve mañana 🎁'); return; }
   const step = AD_LADDER[adLadderStep];
   if(!step) return;
   playRewardedAdOrSimulate(async ()=>{

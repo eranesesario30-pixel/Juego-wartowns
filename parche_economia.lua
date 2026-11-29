@@ -1188,7 +1188,7 @@ local AD_LADDER = {
   { "diamond", 30 }, { "gold", 2000 }, { "diamond", 50 }, { "gold", 2500 },
 }
 local AD_DAILY_DIAMOND_LIMIT = 8
-local AD_DAILY_MAX = 30        -- tope de videos que se pagan por dia
+local AD_DAILY_MAX = 8         -- tope de videos que se pagan por dia (8 al dia)
 local AD_MIN_GAP = 20          -- segundos minimos entre un video y otro
 
 local function now_ms() return os.time() * 1000 end
@@ -1437,7 +1437,7 @@ local function rpc_ad_claim(context, payload)
   if not uid then return eco_fail("sin_sesion") end
   local ok, res, doc = eco_update(uid, function(d)
     local today = eco_day()
-    if d.ads.day ~= today then d.ads.day = today; d.ads.n = 0 end
+    if d.ads.day ~= today then d.ads.day = today; d.ads.n = 0; d.ads.step = 0 end
     local t = os.time()
     if (t - (tonumber(d.ads.last) or 0)) < AD_MIN_GAP then return false, "muy_rapido" end
     if d.ads.n >= AD_DAILY_MAX then return false, "tope_diario" end
