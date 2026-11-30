@@ -15940,6 +15940,8 @@ window.addEventListener('resize', ()=>{
 
 function lobbyNote(){ }   // avisos que sobraban: la persona ya ve el resultado en la pantalla
 function lobbyToast(message, durationMs){
+  try{ if(message) mpLog('aviso: ' + message); }catch(e){}
+  return;   // Andy: ningún aviso en pantalla; la persona ya ve lo que pasó
   const box = document.getElementById('lobbyToastBox');
   const t = document.createElement('div');
   t.className = 'lobby-toast';
