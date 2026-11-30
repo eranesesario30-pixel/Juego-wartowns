@@ -17325,7 +17325,6 @@ function iapBuy(productId){
       const prod = store.get(productId, plat);
       const offer = prod && prod.getOffer && prod.getOffer();
       if(!offer){ lobbyToast('Este producto aún no está disponible en la tienda.'); return; }
-      lobbyToast('Abriendo la compra…');
       await store.order(offer);
     }catch(e){ lobbyToast('No se pudo iniciar la compra.'); mpLog('✗ iapBuy: ' + (e && e.message ? e.message : e)); }
   })();
