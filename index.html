@@ -8331,7 +8331,7 @@ async function rejoinActiveMatch(){
   const am = getActiveMatch();
   if(!am){ lobbyToast('Esa partida ya no está disponible.'); refreshRejoinPill(); return; }
   rejoining = true;
-  lobbyToast('Reconectando a tu partida…');
+  lobbyNote('Reconectando a tu partida…');
   try{
     const sock = await withTimeout(ensureConnected(), 10000, 'Conectar al servidor');
     if(!sock) throw new Error('sin conexión con el servidor');
@@ -10464,7 +10464,7 @@ function showRulesNow(){
 }
 function reportOpponent(){
   toggleGameMenu();
-  lobbyToast('Denuncia enviada — nuestro equipo la va a revisar. Gracias por avisar.');
+  lobbyNote('Denuncia enviada — nuestro equipo la va a revisar. Gracias por avisar.');
 }
 // Un solo video con premio por partida: da 15 diamantes y el botón se oculta hasta la próxima partida.
 const GAME_AD_REWARD = 15;
@@ -10483,7 +10483,7 @@ function watchAdForDiamondsInGame(){
     const rg = await ECO.act('eco_game_ad', {});   // el servidor suma las gemas (con ritmo y tope por día)
     if(!rg){ gameAdUsedThisMatch = false; return; }
     sfxCoin();
-    lobbyToast('¡+' + GAME_AD_REWARD + ' 💎 por ver el video!');
+    lobbyNote('¡+' + GAME_AD_REWARD + ' 💎 por ver el video!');
     updateGameHudDiamonds();
     const b = document.getElementById('gameAdBtn'); if(b) b.style.display = 'none';
   });
@@ -11654,7 +11654,7 @@ function saveDisplayName(){
     profileStats.displayName = v;
     Promise.resolve(saveProfile()).catch(()=>{});
     renderLobbyName(); updateNameHint();
-    lobbyToast('¡Nombre guardado!');
+    lobbyNote('¡Nombre guardado!');
     try{ if(multiplayerActive) sendMyProfile(); }catch(e){}
   };
   const cost = nameChangeCost();
@@ -11808,7 +11808,7 @@ async function addFriendFromTable(uid){
     if(isBlocked(uid)){ lobbyToast('Desbloquea a este jugador para agregarlo.'); return; }
     if(!profileStats.friends) profileStats.friends = [];
     if(!profileStats.friends.some(f=>f.id===uid)){ profileStats.friends.push({id:uid, addedAt:Date.now()}); await saveProfile(); }
-    lobbyToast('¡Amigo agregado!');
+    lobbyNote('¡Amigo agregado!');
     try{ renderFriendsList(); }catch(e){}
     closePlayerInfo();
   }catch(e){ lobbyToast('No se pudo agregar'); }
@@ -14192,7 +14192,7 @@ async function executeMove(idx){
       if(p.color===MY_COLOR){
         paidEarly = true;
         await recordMatchResult(true, 1, true);
-        try{ const sm = lastMatchSummary; if(sm && sm.betPayout>0) lobbyToast('¡Llegaste primero! Cobraste ' + sm.betPayout.toLocaleString(window.__NL||'es') + ' 🪙', 4200); else lobbyToast('¡Llegaste primero! Ganaste la partida.', 3600); }catch(e){}
+        try{ const sm = lastMatchSummary; if(sm && sm.betPayout>0) lobbyNote('¡Llegaste primero! Cobraste ' + sm.betPayout.toLocaleString(window.__NL||'es') + ' 🪙', 4200); else lobbyToast('¡Llegaste primero! Ganaste la partida.', 3600); }catch(e){}
       }
     } else {
       firstFinisher = _first; secondFinisher = p; winner = _first;
@@ -14569,7 +14569,7 @@ async function submitReport(){
     mutedPlayers[color] = true;
     try{ renderPlayerCards(); }catch(e){}
     closeReport();
-    lobbyToast('✅ Reporte enviado. Gracias por ayudar a cuidar la mesa.');
+    lobbyNote('✅ Reporte enviado. Gracias por ayudar a cuidar la mesa.');
   }catch(e){
     if(btn){ btn.disabled = false; btn.textContent = '🚩 Enviar reporte'; }
     lobbyToast('No se pudo enviar el reporte. Intenta de nuevo.');
@@ -14627,7 +14627,7 @@ let mutedPlayers = {red:false, blue:false, yellow:false, green:false};
 function togglePlayerMute(color){
   mutedPlayers[color] = !mutedPlayers[color];
   try{ voiceApplyMute(color); }catch(e){}
-  lobbyToast(mutedPlayers[color] ? `${NAMES[color]} silenciado para ti` : `Volviste a escuchar a ${NAMES[color]}`);
+  lobbyNote(mutedPlayers[color] ? `${NAMES[color]} silenciado para ti` : `Volviste a escuchar a ${NAMES[color]}`);
   renderPlayerCards();
 }
 /* ---- Bloquear jugadores (se guarda en este teléfono) ---- */
@@ -14643,7 +14643,7 @@ function blockPlayer(uid, name){
   if(!uid) return; const m = blockedMap(); m[uid] = { n:String(name||'Jugador').slice(0,30), t:Date.now() };
   try{ localStorage.setItem(BLOCK_KEY, JSON.stringify(m)); }catch(e){}
   _refreshBlockEffects();
-  lobbyToast('🚫 Jugador bloqueado. Ya no verás sus mensajes ni escucharás su voz.');
+  lobbyNote('🚫 Jugador bloqueado. Ya no verás sus mensajes ni escucharás su voz.');
 }
 function unblockPlayer(uid){
   const m = blockedMap(); delete m[uid];
@@ -14652,7 +14652,7 @@ function unblockPlayer(uid){
 }
 let _blkArm = {};
 function blockTap(btn, uid, name, after){
-  if(isBlocked(uid)){ unblockPlayer(uid); btn.textContent = '🚫 Bloquear jugador'; lobbyToast('Jugador desbloqueado.'); return; }
+  if(isBlocked(uid)){ unblockPlayer(uid); btn.textContent = '🚫 Bloquear jugador'; lobbyNote('Jugador desbloqueado.'); return; }
   if(_blkArm[uid]){ clearTimeout(_blkArm[uid]); _blkArm[uid]=0; blockPlayer(uid, name); btn.textContent = '✅ Bloqueado · tocar para desbloquear'; if(after) after(); return; }
   btn.textContent = 'Toca otra vez para confirmar';
   _blkArm[uid] = setTimeout(()=>{ _blkArm[uid]=0; if(btn.isConnected) btn.textContent = isBlocked(uid) ? '✅ Bloqueado · tocar para desbloquear' : '🚫 Bloquear jugador'; }, 3500);
@@ -14889,7 +14889,7 @@ async function micAcquire(){
       clearTimeout(t._muteTimer);
       t._muteTimer = setTimeout(()=>{ if(micWanted && micStream && micStream.getAudioTracks()[0]===t && t.muted) micRestart(); }, 2500);
     };
-    t.onunmute = ()=>{ clearTimeout(t._muteTimer); if(micWanted) lobbyToast('🎤 El micrófono volvió.'); };
+    t.onunmute = ()=>{ clearTimeout(t._muteTimer); if(micWanted) lobbyNote('🎤 El micrófono volvió.'); };
   }
   return stream;
 }
@@ -14913,7 +14913,7 @@ async function micEnsureAlive(force){
     const t = micStream.getAudioTracks()[0];
     voiceSetMyTrack(t || null);
     micUpdateBtn();
-    lobbyToast('🎤 Micrófono recuperado');
+    lobbyNote('🎤 Micrófono recuperado');
   }catch(err){
     micStream = null; micMuted = true; micUpdateBtn();
     if(!force) micLastRetry = now + 22000; // no insistir cada 8 s si hace falta que el jugador lo toque
@@ -14950,11 +14950,11 @@ async function toggleMic(){
   // al encender, reintenta conectar con quien aún no esté
   if(!micMuted && voiceActive()){ voiceSend({t:'hello'}); Object.values(voicePeers).forEach(v=>{ v.audio.play().catch(()=>{}); }); }
   micUpdateBtn();
-  if(micMuted) lobbyToast('Micrófono apagado');
+  if(micMuted) lobbyNote('Micrófono apagado');
   else if(voiceActive()){
     const connected = Object.values(voicePeers).filter(v=>v.connected).length;
-    lobbyToast(connected ? '🎤 Micrófono activado — te escuchan' : '🎤 Micrófono activado — conectando con los demás…');
-  } else lobbyToast('🎤 Micrófono activado (solo se escucha en partidas en línea)');
+    lobbyNote(connected ? '🎤 Micrófono activado — te escuchan' : '🎤 Micrófono activado — conectando con los demás…');
+  } else lobbyNote('🎤 Micrófono activado (solo se escucha en partidas en línea)');
 }
 
 function toggleChat(){
@@ -15938,6 +15938,7 @@ window.addEventListener('resize', ()=>{
   });
 });
 
+function lobbyNote(){ }   // avisos que sobraban: la persona ya ve el resultado en la pantalla
 function lobbyToast(message, durationMs){
   const box = document.getElementById('lobbyToastBox');
   const t = document.createElement('div');
@@ -16389,7 +16390,7 @@ const AdsBridge = (function(){
 
 function playRewardedAdOrSimulate(onComplete){
   if(AdsBridge.isNative()){
-    lobbyToast('Cargando anuncio…');
+    lobbyNote('Cargando anuncio…');
     AdsBridge.showRewarded().then(ok=>{
       if(ok) onComplete();
       else lobbyToast('No hay anuncio disponible ahora. Inténtalo en un momento.');
@@ -16402,7 +16403,7 @@ function playRewardedAdOrSimulate(onComplete){
   }
 }
 function simulateAdDelay(onComplete){
-  lobbyToast('Reproduciendo anuncio…');
+  lobbyNote('Reproduciendo anuncio…');
   setTimeout(onComplete, 900);
 }
 
@@ -16624,7 +16625,7 @@ async function ligaClaimAndApply(){
       await saveProfile();
       for(const x of r.grants){ try{ await iapRpc('liga_ack', { key: x.key }); }catch(e){} }
       sfxCoin();
-      lobbyToast('¡' + msgs.join(' · ') + '! +' + d.toLocaleString('en-US') + ' 💎 +' + g.toLocaleString('en-US') + ' de oro' + (noSlot ? ' (sin espacio para la ánfora)' : ''));
+      lobbyNote('¡' + msgs.join(' · ') + '! +' + d.toLocaleString('en-US') + ' 💎 +' + g.toLocaleString('en-US') + ' de oro' + (noSlot ? ' (sin espacio para la ánfora)' : ''));
     }
   }catch(e){}
   ligaClaimBusy = false;
@@ -17268,7 +17269,7 @@ async function iapApplyGrants(grants){
   for(const x of grants){ try{ await iapRpc('iap_ack', { key: x.key }); }catch(e){} } // se confirma al final
   sfxCoin();
   try{ renderFirstBuyTags(); }catch(e){}
-  lobbyToast('¡Compra confirmada! ' + parts.join(' · '));
+  lobbyNote('¡Compra confirmada! ' + parts.join(' · '));
   return true;
 }
 async function iapClaimAndApply(){
@@ -17459,7 +17460,7 @@ async function buyWelcomeOffer(){
   await ECO.call('sim_credit', {gold:5000000, diamonds:500});   // solo la vista previa llega aquí (servidor simulado)
   closeWelcomeOffer();
   sfxChestOpen();
-  lobbyToast('¡Paquete de bienvenida reclamado! +5,000,000 de oro y +500 💎');
+  lobbyNote('¡Paquete de bienvenida reclamado! +5,000,000 de oro y +500 💎');
 }
 
 /* ---------- Eventos: desafíos diarios (reales, con progreso guardado) ---------- */
@@ -17556,7 +17557,7 @@ async function claimChallenge(id){
   if(ch.reward.gold) profileStats.goldEarned += ch.reward.gold;
   renderChallenges();
   sfxChestOpen();
-  lobbyToast(`¡Desafío completado! ${ch.rewardLabel}`);
+  lobbyNote(`¡Desafío completado! ${ch.rewardLabel}`);
 }
 
 /* ---------- Torneos (copas de 24 horas, por puntos; el servidor lleva la tabla y paga) ----------
@@ -17642,7 +17643,7 @@ async function enterTournament(id){
     if(!(sp && sp.ok)){ lobbyToast('No te alcanza el oro para entrar a esta copa.'); return; }
     window._tSim[id].joined = true;
     tourneyData = tourneySim(); renderTournaments();
-    lobbyToast('Te anotaste en la ' + t.name + '. ¡Gana partidas online para sumar puntos!');
+    lobbyNote('Te anotaste en la ' + t.name + '. ¡Gana partidas online para sumar puntos!');
     return;
   }
   if(!isOnlineAuthenticated){ lobbyToast('Necesitas conexión para entrar a un torneo.'); return; }
@@ -17654,7 +17655,7 @@ async function enterTournament(id){
       lobbyToast(m); tourneyData=null; renderTournaments(); return;
     }
     await ECO.refresh();   // el servidor ya cobró la entrada
-    lobbyToast('Te anotaste en la ' + t.name + '. ¡Gana partidas online para sumar puntos!');
+    lobbyNote('Te anotaste en la ' + t.name + '. ¡Gana partidas online para sumar puntos!');
     tourneyData=null; renderTournaments();
   }catch(e){ lobbyToast('Sin conexión. No se cobró nada.'); }
 }
@@ -18008,7 +18009,7 @@ async function claimPassReward(tier, track){
     try{ renderBoardShop(); renderDiceShop(); }catch(e){}
     renderPassUI();
     try{ showPassReveal(rw, (r.claim && r.claim.note) || {}, 'Nivel '+tier+' · '+(track==='premium'?'Parche Pass':'Gratis')); }
-    catch(e){ lobbyToast(`¡Recompensa del Nivel ${tier} reclamada!`); }
+    catch(e){ lobbyNote(`¡Recompensa del Nivel ${tier} reclamada!`); }
   } finally { _ppClaimBusy = false; }
 }
 
@@ -18025,7 +18026,7 @@ async function buyPassPremium(){
   if(wentNative) return;
   if(realPurchaseBlocked()) return;
   await activatePassPremium();
-  lobbyToast('Compra simulada: Pase Premium (sin cobro real). ¡Ya puedes reclamar esa fila!');
+  lobbyNote('Compra simulada: Pase Premium (sin cobro real). ¡Ya puedes reclamar esa fila!');
 }
 
 
@@ -18044,13 +18045,13 @@ async function claimDailyReward(){
   const streak = rw.streak || dailyRewardStreak, dayInCycle = rw.day || 1;
   if(rw.chest){
     renderChestSlots();
-    lobbyToast(`¡Día 7! Ánfora de Oro añadida a tu inventario 🏺 (racha: ${streak} días)`);
+    lobbyNote(`¡Día 7! Ánfora de Oro añadida a tu inventario 🏺 (racha: ${streak} días)`);
   } else if(rw.nospace){
     profileStats.goldEarned += rw.gold||0;
-    lobbyToast(`¡Día 7! Tenías las 4 ánforas llenas, así que te damos +5.000 🪙 (racha: ${streak} días)`);
+    lobbyNote(`¡Día 7! Tenías las 4 ánforas llenas, así que te damos +5.000 🪙 (racha: ${streak} días)`);
   } else {
     profileStats.goldEarned += rw.gold||0;
-    lobbyToast(`¡+${(rw.gold||0).toLocaleString(window.__NL||'es')} 🪙! (día ${dayInCycle}/7, racha: ${streak} día${streak===1?'':'s'})`);
+    lobbyNote(`¡+${(rw.gold||0).toLocaleString(window.__NL||'es')} 🪙! (día ${dayInCycle}/7, racha: ${streak} día${streak===1?'':'s'})`);
   }
 }
 
@@ -18193,7 +18194,7 @@ function unlockFramesByLevel(){
     if(level>=f.levelReq && !profileStats.unlockedFrames.includes(f.id)){
       profileStats.unlockedFrames.push(f.id);
       changed = true;
-      lobbyToast(`¡Marco ${f.name} desbloqueado por llegar a nivel ${f.levelReq}!`);
+      lobbyNote(`¡Marco ${f.name} desbloqueado por llegar a nivel ${f.levelReq}!`);
     }
   });
   return changed;
@@ -18806,7 +18807,7 @@ async function equipBoard(id){
   profileStats.equippedBoard = id;
   await saveProfile();
   renderBoardShop();
-  lobbyToast('Tablero puesto: ' + BOARD_CATALOG.find(b=>b.id===id).name);
+  lobbyNote('Tablero puesto: ' + BOARD_CATALOG.find(b=>b.id===id).name);
 }
 async function useBoardFromModal(id){ await equipBoard(id); closeDiceModal(); }
 function buyBoard(id){
@@ -19238,7 +19239,7 @@ async function equipDiceSkin(id){
   await saveProfile();
   renderDiceShop();
   warmDiceSprite(id);
-  lobbyToast('¡Dado cambiado!');
+  lobbyNote('¡Dado cambiado!');
 }
 
 // Compra común: confirma, revisa saldo, descuenta y guarda.
@@ -19257,7 +19258,7 @@ function confirmPurchase(name, cost, kind, id, onBought){
     _buyBusy = false;
     if(!r) return;
     try{ await onBought(); }catch(e){}
-    lobbyToast('¡Compraste ' + name + '! −' + cost + ' 💎');
+    lobbyNote('¡Compraste ' + name + '! −' + cost + ' 💎');
   })();
 }
 
@@ -19326,7 +19327,7 @@ function buyDiamonds(amount, priceLabel){
   }
   ECO.call('sim_credit', {diamonds:given});   // solo la vista previa llega aquí (servidor simulado)
   sfxCoin();
-  lobbyToast(first ? `+${given} 💎 (¡doble por primera compra!)` : `+${given} 💎`);
+  lobbyNote(first ? `+${given} 💎 (¡doble por primera compra!)` : `+${given} 💎`);
   renderFirstBuyTags();
 }
 function buyGold(amount, priceLabel){
@@ -19339,7 +19340,7 @@ function buyGold(amount, priceLabel){
 
   ECO.call('sim_credit', {gold:amount});   // solo la vista previa llega aquí (servidor simulado)
   sfxCoin();
-  lobbyToast(`+${amount} de oro`);
+  lobbyNote(`+${amount} de oro`);
 }
 
 /* ---------- Elixir de Gloria (multiplicador de XP) ----------
@@ -19366,7 +19367,7 @@ async function buyXpBoost(hours, priceLabel){
   if(realPurchaseBlocked()) return;
 
   await applyXpBoostPurchase(hours);
-  lobbyToast(`Compra simulada: Elixir de Gloria +${hours}h de XP x2 (sin cobro real)`);
+  lobbyNote(`Compra simulada: Elixir de Gloria +${hours}h de XP x2 (sin cobro real)`);
 }
 async function applyXpBoostPurchase(hours){
   // Solo la vista previa llega aquí; en la app el servidor entrega el elixir al validar la compra
@@ -19490,13 +19491,13 @@ function watchAdStep(){
     const rw = r.reward || {};
     const N = AD_LADDER.length, shown = ((adLadderStep - 1 + N) % N) + 1;
     if(rw.diamonds){
-      lobbyToast(`¡+${rw.diamonds} 💎 por ver el video! (paso ${shown}/8)`);
+      lobbyNote(`¡+${rw.diamonds} 💎 por ver el video! (paso ${shown}/8)`);
     } else if(step.type==='diamond'){
       profileStats.goldEarned += rw.gold||0;
-      lobbyToast(`¡+100 de oro por ver el video! (hoy ya cobraste los diamantes de los videos)`);
+      lobbyNote(`¡+100 de oro por ver el video! (hoy ya cobraste los diamantes de los videos)`);
     } else {
       profileStats.goldEarned += rw.gold||0;
-      lobbyToast(`¡+${rw.gold||0} de oro por ver el video! (paso ${shown}/8)`);
+      lobbyNote(`¡+${rw.gold||0} de oro por ver el video! (paso ${shown}/8)`);
     }
     renderAdLadder();
     renderAdPath();
@@ -19586,7 +19587,7 @@ function shareViaWhatsApp(){
 }
 async function copyMyId(){
   const t = displayId() + ' — ' + gameLink(true);
-  try{ await navigator.clipboard.writeText(t); lobbyToast('Copiado: tu ID y tu enlace'); }
+  try{ await navigator.clipboard.writeText(t); lobbyNote('Copiado: tu ID y tu enlace'); }
   catch(e){ lobbyToast('Tu ID: ' + displayId(), 6000); }
 }
 // Quien entra con el enlace de un amigo (?amigo=ID) queda agregado
@@ -19601,7 +19602,7 @@ async function applyFriendFromLink(){
   profileStats.friends.push({id:fid, addedAt: Date.now()});
   try{ await saveProfile(); }catch(e){}
   try{ ECO.call('eco_ref_set', {from:fid}); }catch(e){}   // si eres cuenta nueva, quien te invitó gana 100 💎 cuando juegues tu primera partida
-  lobbyToast('¡' + friendName(fid) + ' ahora es tu amigo!');
+  lobbyNote('¡' + friendName(fid) + ' ahora es tu amigo!');
 }
 
 /* ---------- Formar Equipo ----------
@@ -19843,7 +19844,7 @@ async function joinTeamUpCode(){
   if(!code){ lobbyToast('Escribí un código primero'); return; }
   multiplayerPublic = false;
   mpLog('JOIN INICIADO — JOIN CODE: ' + code);
-  lobbyToast('Conectando…');
+  lobbyNote('Conectando…');
   try{
     const sock = await withTimeout(ensureConnected(), 8000, 'Conectar al servidor');
     if(!sock){ lobbyToast('No se pudo conectar al servidor. Revisa tu internet.'); return; }
@@ -19855,7 +19856,7 @@ async function joinTeamUpCode(){
     // adivinar ni probar varios rangos.
     const requiredCount = requiredCountFromCode(code);
     multiplayerRequiredCount = requiredCount;
-    lobbyToast('Buscando la mesa…');
+    lobbyNote('Buscando la mesa…');
     // Igual que en el anfitrión: marcamos la espera ANTES del await, no
     // después, para que el vigilante de reconexión actúe aunque el corte
     // pase a mitad de addMatchmaker().
@@ -20249,7 +20250,7 @@ function updateMultiplayerGateUI(){
     applyGameMode();
     render();
     hideMultiplayerGate();
-    lobbyToast('¡Todos conectados! A jugar.');
+    lobbyNote('¡Todos conectados! A jugar.');
     return;
   }
   // Antes se mostraba el mismo texto ("Compartí este código") sin
@@ -20420,7 +20421,7 @@ async function inviteFriendToTable(friendId){
     const ch = await sock.joinChat(inboxRoom(friendId), 1, false, false);
     await sock.writeChatMessage(ch.id, { type:'invite', code: teamUpCode, from: profileStats.playerId || 'Un amigo', mode: pendingSubMode });
     try{ await sock.leaveChat(ch.id); }catch(e){}
-    lobbyToast('¡Invitación enviada a ' + friendId + '! Le aparecerá si está conectado.');
+    lobbyNote('¡Invitación enviada a ' + friendId + '! Le aparecerá si está conectado.');
   }catch(e){
     lobbyToast('No se pudo enviar la invitación. Inténtalo otra vez.');
     mpLog('✗ invitación: ' + formatNakamaError(e));
@@ -20476,7 +20477,7 @@ function cancelMultiplayerWait(){
 function copyTeamUpCode(){
   const doCopy = (text)=>{
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(()=>lobbyToast('¡Código copiado!')).catch(()=>lobbyToast('Tu código es: '+text));
+      navigator.clipboard.writeText(text).then(()=>lobbyNote('')).catch(()=>lobbyToast('Tu código es: '+text));
     } else {
       lobbyToast('Tu código es: '+text);
     }
@@ -20629,7 +20630,7 @@ async function addFriendById(){
   if(!profileStats.friends) profileStats.friends = [];
   let fid = id;
   if(/^\d{5,9}$/.test(id)){ // ID corto → se busca en el servidor
-    lobbyToast('Buscando…');
+    lobbyNote('Buscando…');
     const u = await resolveShortId(id);
     if(!u){ lobbyToast('No existe ningún jugador con ese ID'); return; }
     if(nakamaSession && u===nakamaSession.user_id){ lobbyToast('Ese es tu propio ID 🙂'); return; }
@@ -20640,7 +20641,7 @@ async function addFriendById(){
   await saveProfile();
   input.value = '';
   renderFriendsList();
-  lobbyToast('¡Amigo agregado!');
+  lobbyNote('¡Amigo agregado!');
 }
 
 async function removeFriend(idx){
@@ -20836,7 +20837,7 @@ async function assignSkinToColor(id, color){
   await saveProfile();
   renderSkinCatalog();
   const label = id==='clasico' ? 'la ficha clásica' : ANIMAL_NAMES[id];
-  lobbyToast(`${NAMES[color]} ahora usa ${label}`);
+  lobbyNote(`${NAMES[color]} ahora usa ${label}`);
 }
 async function useTokenFromModal(id){
   await assignSkinToColor(id, skinEditColor);
@@ -21883,7 +21884,7 @@ async function bumpMission(track){
     const ch = (c.activeIds||[]).map(id=>CHALLENGE_POOL.find(x=>x.id===id)).filter(Boolean).find(x=>x.track===track);
     if(!ch) return;
     const prog = Math.min(ch.target, c[track]||0);
-    lobbyToast(prog>=ch.target ? `🎯 ¡Desafío listo! Reclámalo en Eventos: ${ch.title}` : `🎯 ${ch.title}: ${prog}/${ch.target}`, 2600);
+    lobbyNote(prog>=ch.target ? `🎯 ¡Desafío listo! Reclámalo en Eventos: ${ch.title}` : `🎯 ${ch.title}: ${prog}/${ch.target}`, 2600);
     updateEventsDot();
   }catch(e){}
 }
@@ -22388,17 +22389,17 @@ async function xmasOpenDoor(d){
   try{
     if(o.kind==='coins'){
       profileStats.goldEarned += o.gold||0;
-      lobbyToast(`🎄 Puerta ${d}: ¡+${(o.gold||0).toLocaleString(window.__NL||'es')} 🪙!`);
+      lobbyNote(`🎄 Puerta ${d}: ¡+${(o.gold||0).toLocaleString(window.__NL||'es')} 🪙!`);
     } else if(o.kind==='chest'){
-      if(o.chest){ renderChestSlots(); lobbyToast(`🎄 Puerta ${d}: ¡${def.label}! 🏺`); }
-      else lobbyToast(`🎄 Puerta ${d}: tus ánforas estaban llenas, ¡+3.000 🪙!`);
+      if(o.chest){ renderChestSlots(); lobbyNote(`🎄 Puerta ${d}: ¡${def.label}! 🏺`); }
+      else lobbyNote(`🎄 Puerta ${d}: tus ánforas estaban llenas, ¡+3.000 🪙!`);
     } else if(o.kind==='face'){
       const dc = o.face && DICE_CATALOG.find(x=>x.id===o.face.id);
-      if(dc) lobbyToast(`🎄 Puerta ${d}: ¡cara ${o.face.face} del dado ${dc.name}!${o.face.completed?' ¡Dado completo!':''}`);
-      else lobbyToast(`🎄 Puerta ${d}: ya tienes todos los dados, ¡+2.000 🪙!`);
+      if(dc) lobbyNote(`🎄 Puerta ${d}: ¡cara ${o.face.face} del dado ${dc.name}!${o.face.completed?' ¡Dado completo!':''}`);
+      else lobbyNote(`🎄 Puerta ${d}: ya tienes todos los dados, ¡+2.000 🪙!`);
     } else { // gran regalo del 24
       try{ renderBoardShop(); renderDiceShop(); renderChestSlots(); }catch(e){}
-      lobbyToast('🎁 ¡Gran regalo! +10.000 🪙, tablero Navidad Dorada, dado Papá Noel y un ánfora de Oro', 5000);
+      lobbyNote('🎁 ¡Gran regalo! +10.000 🪙, tablero Navidad Dorada, dado Papá Noel y un ánfora de Oro', 5000);
     }
   }catch(e){}
   xmasRenderGrid(); xmasUpdateBanner();
