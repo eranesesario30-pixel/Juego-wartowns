@@ -17293,12 +17293,11 @@ async function iapOnApproved(tx){
       try{ const st = window.CdvPurchase.store; const lr = st.localReceipts.find(r=>r.platform===window.CdvPurchase.Platform.APPLE_APPSTORE); receipt = lr && lr.nativeData && lr.nativeData.appStoreReceipt || ''; }catch(e){}
     }
     const v = await iapRpc('iap_validate', { platform, receipt });
-    if(!(v && v.ok)){ lobbyToast('No se pudo confirmar la compra. Si te cobraron, se recuperará sola al abrir el juego.'); if(id) iapSeen.delete(id); return; }
+    if(!(v && v.ok)){ mpLog('✗ iap_validate: ' + JSON.stringify(v||{})); if(id) iapSeen.delete(id); return; }
     iapBusy = false; await iapClaimAndApply();
     try{ tx.finish(); }catch(e){}            // cierra/consume la compra en Google/Apple
   }catch(e){
     mpLog('✗ compra: ' + (e && e.message ? e.message : e));
-    lobbyToast('No se pudo confirmar la compra. Si te cobraron, se recuperará sola al abrir el juego.');
     try{ const id = tx && tx.transactionId; if(id) iapSeen.delete(id); }catch(_){}
   }
 }
