@@ -22289,12 +22289,13 @@ function secureInt(n){ try{ const a = new Uint32Array(1); let x; do{ crypto.getR
    El Calendario de Adviento abre una puerta por día del 1 al 24 de diciembre;
    los días que se pierda se pueden abrir después. */
 const XMAS = { ON:true, previewDay:null }; // ON:true = programada: se activa sola del 1 de diciembre al 6 de enero
-function xmasNow(){ try{ return new Date(ECO.now()); }catch(e){ return new Date(); } }   // hora del servidor, en UTC (igual que el servidor)
+function xmasNow(){ try{ return new Date(ECO.now()); }catch(e){ return new Date(); } }   // reloj del servidor; el DIA se lee en la hora local de cada jugador (getMonth/getDate)
+function xmasLocalDate(n){ n = n||xmasNow(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'); }
 function xmasAmbiente(){
   if(!XMAS.ON) return false;
   if(XMAS.previewDay) return true;
-  const n = xmasNow(), m = n.getUTCMonth();
-  return m===11 || (m===0 && n.getUTCDate()<=6); // del 1 de diciembre al 6 de enero
+  const n = xmasNow(), m = n.getMonth();
+  return m===11 || (m===0 && n.getDate()<=6); // del 1 de diciembre al 6 de enero
 }
 /* Icono de la app: navideno del 1 de diciembre al 6 de enero, normal el resto (solo app instalada) */
 let _xmIconTried = null;
@@ -22317,12 +22318,12 @@ setTimeout(xmasIconSync, 6000);
 /* día del Adviento de hoy: 0 = todavía no empieza; 1-24 */
 function xmasDay(){
   if(XMAS.previewDay) return XMAS.previewDay;
-  const n = xmasNow(), m = n.getUTCMonth(), d = n.getUTCDate();
+  const n = xmasNow(), m = n.getMonth(), d = n.getDate();
   if(m===11) return Math.min(d,24);
   if(m===0) return 24;
   return 0;
 }
-function xmasKey(){ const n = xmasNow(); return 'adviento' + (n.getUTCMonth()===0 ? n.getUTCFullYear()-1 : n.getUTCFullYear()); }
+function xmasKey(){ const n = xmasNow(); return 'adviento' + (n.getMonth()===0 ? n.getFullYear()-1 : n.getFullYear()); }
 // Las puertas abiertas las guarda el servidor
 function xmasOpened(){ try{ const x = ECO.st && ECO.st.xmas; return (x && x.key===xmasKey() && Array.isArray(x.opened)) ? x.opened : []; }catch(e){ return []; } }
 
@@ -22527,7 +22528,7 @@ function xmasDecorate(){
 }
 /* ---- Letrero ¡Feliz Navidad! (una vez al día) ---- */
 function xmasSplashMaybe(){
-  const today = xmasNow().toISOString().slice(0,10);
+  const today = xmasLocalDate();
   let seen = ''; try{ seen = localStorage.getItem('pachisXmasSplash')||''; }catch(e){}
   if(seen===today && !XMAS.previewDay && XMAS.previewDay!==0) return;
   const ov = document.createElement('div'); ov.id='xmSplash';
