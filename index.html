@@ -19522,6 +19522,8 @@ function closeFriends(){
 }
 
 function gameLink(withFriend){
+  // iPhone/iPad: los botones de invitar mandan a la App Store (Android queda como estaba hasta que esté en Google Play)
+  try{ if(/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)) return 'https://apps.apple.com/us/app/parche-juego-de-mesa/id6837540118'; }catch(e){}
   let base = location.href.split('?')[0].split('#')[0];
   // En la app de Android la dirección es interna (localhost): para invitar se usa el enlace público de Parche
   try{ if(typeof _isNativeApp==='function' && _isNativeApp()) base = 'https://eranesesario30-pixel.github.io/Juego-wartowns/'; }catch(e){}
