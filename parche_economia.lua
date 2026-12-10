@@ -1918,9 +1918,9 @@ nk.register_rpc(rpc_game_ad, "eco_game_ad")
 -- ============================================================================
 DICE_FACE_CHANCE.xmas = 1
 
--- Dia del calendario (UTC): diciembre = su dia (maximo 24), enero = 24, el resto del ano 0
-local function xmas_day()
-  local m, dd = tonumber(os.date("!%m")), tonumber(os.date("!%d"))
+-- Dia del calendario (t = hora UTC a evaluar): diciembre = su dia (maximo 24), enero = 24, el resto del ano 0
+local function xmas_day(t)
+  local m, dd = tonumber(os.date("!%m", t)), tonumber(os.date("!%d", t))
   if m == 12 then return math.min(dd, 24) end
   if m == 1 then return 24 end
   return 0
@@ -1943,7 +1943,7 @@ local function rpc_xmas_open(context, payload)
   if not uid then return eco_fail("sin_sesion") end
   local day = tonumber(decode(payload).day)
   if not day or day < 1 or day > 24 or day ~= math.floor(day) then return eco_fail("pedido_invalido") end
-  if day > xmas_day() then return eco_fail("todavia_no") end
+  if day > xmas_day(os.time() + 14 * 3600) then return eco_fail("todavia_no") end   -- el dia lo marca la hora local del jugador (hasta UTC+14)
   local ok, res, doc = eco_update(uid, function(d)
     local key = xmas_key()
     d.xmas = d.xmas or {}
