@@ -1457,9 +1457,54 @@ local function rpc_ad_claim(context, payload)
 end
 
 -- ---- Cambiar el nombre (el primero gratis; luego 25, 50, 75, 100 gemas) ----
+-- Los nombres son unicos: cada nombre (sin mayusculas ni espacios) se reserva en "nombres".
+local NAME_SYS = "00000000-0000-0000-0000-000000000000"
+
+local function name_key(n)
+  n = tostring(n or "")
+  n = n:gsub("[%z\1-\31<>]", ""):gsub("%s+", "")
+  return string.lower(n)
+end
+
+local function name_claim(uid, name)
+  local key = name_key(name)
+  if #key < 2 or #key > 64 then return false, "nombre_invalido" end
+  if key:match("^guest%d*$") then return false, "nombre_en_uso" end
+  local okr, rows = pcall(nk.storage_read, {{ collection = "nombres", key = key, user_id = NAME_SYS }})
+  if okr and rows and rows[1] then
+    local v = rows[1].value or {}
+    if v.uid == uid then return true, key, false end
+    return false, "nombre_en_uso"
+  end
+  local okw = pcall(nk.storage_write, {{ collection = "nombres", key = key, user_id = NAME_SYS,
+    value = { uid = uid, name = name }, version = "*", permission_read = 0, permission_write = 0 }})
+  if not okw then return false, "nombre_en_uso" end
+  return true, key, true
+end
+
+local function name_release_old(uid, keepKey)
+  local okr, rows = pcall(nk.storage_read, {{ collection = "nombres_uid", key = uid, user_id = NAME_SYS }})
+  if okr and rows and rows[1] then
+    local oldKey = (rows[1].value or {}).key
+    if oldKey and oldKey ~= keepKey then
+      pcall(nk.storage_delete, {{ collection = "nombres", key = oldKey, user_id = NAME_SYS }})
+    end
+  end
+  pcall(nk.storage_write, {{ collection = "nombres_uid", key = uid, user_id = NAME_SYS,
+    value = { key = keepKey }, permission_read = 0, permission_write = 0 }})
+end
+
 local function rpc_name_change(context, payload)
   local uid = context.user_id
   if not uid then return eco_fail("sin_sesion") end
+  local d0 = decode(payload)
+  local nm = type(d0.name) == "string" and d0.name or nil
+  local claimKey, fresh = nil, false
+  if nm and nm ~= "" then
+    local okc, k, f = name_claim(uid, nm)
+    if not okc then return eco_fail(k) end
+    claimKey, fresh = k, f
+  end
   local ok, res, doc = eco_update(uid, function(d)
     local n = tonumber(d.nameChanges) or 0
     local cost = n < 1 and 0 or math.min(100, n * 25)
@@ -1468,7 +1513,13 @@ local function rpc_name_change(context, payload)
     d.nameChanges = n + 1
     return true, cost
   end)
-  if not ok then return eco_fail(res) end
+  if not ok then
+    if claimKey and fresh then
+      pcall(nk.storage_delete, {{ collection = "nombres", key = claimKey, user_id = NAME_SYS }})
+    end
+    return eco_fail(res)
+  end
+  if claimKey then name_release_old(uid, claimKey) end
   return eco_ok(doc, { cost = res })
 end
 
@@ -1867,9 +1918,9 @@ nk.register_rpc(rpc_game_ad, "eco_game_ad")
 -- ============================================================================
 DICE_FACE_CHANCE.xmas = 1
 
--- Dia del calendario (t = hora UTC a evaluar): diciembre = su dia (maximo 24), enero = 24, el resto del ano 0
-local function xmas_day(t)
-  local m, dd = tonumber(os.date("!%m", t)), tonumber(os.date("!%d", t))
+-- Dia del calendario (UTC): diciembre = su dia (maximo 24), enero = 24, el resto del ano 0
+local function xmas_day()
+  local m, dd = tonumber(os.date("!%m")), tonumber(os.date("!%d"))
   if m == 12 then return math.min(dd, 24) end
   if m == 1 then return 24 end
   return 0
@@ -1892,7 +1943,7 @@ local function rpc_xmas_open(context, payload)
   if not uid then return eco_fail("sin_sesion") end
   local day = tonumber(decode(payload).day)
   if not day or day < 1 or day > 24 or day ~= math.floor(day) then return eco_fail("pedido_invalido") end
-  if day > xmas_day(os.time() + 14 * 3600) then return eco_fail("todavia_no") end   -- el dia lo marca la hora local del jugador (hasta UTC+14)
+  if day > xmas_day() then return eco_fail("todavia_no") end
   local ok, res, doc = eco_update(uid, function(d)
     local key = xmas_key()
     d.xmas = d.xmas or {}
