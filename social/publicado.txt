@@ -1,0 +1,18 @@
+# Registro de lo ya publicado (fecha archivo). Antes de publicar, no repetir nada de los ultimos 7 dias; despues de publicar, anotar aqui.
+2026-12-13 reel_cofres_1130
+2026-12-13 historia_1130_1
+2026-12-13 historia_1130_2
+2026-12-13 reel_partida_1213
+2026-12-13 historia_partida_1213
+2026-12-13 reel_partida_1213b
+2026-12-13 historia_partida_1213b
+2026-12-13 historia_1130_3
+2026-12-14 reel_partida_1213c
+2026-12-14 historia_partida_1213c
+2026-12-14 reel_partida_1214a
+2026-12-14 historia_partida_1214a
+2026-12-14 historia_1130_1
+2026-12-14 reel_partida_1214b
+2026-12-14 historia_partida_1214b
+2026-12-14 historia_1130_2
+2026-12-14 andy_parte1_1214

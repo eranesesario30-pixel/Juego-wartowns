@@ -36,7 +36,7 @@ def route(r):
 def session(p,w=430,h=764,dsf=3.2):
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     pg=b.new_page(viewport={'width':w,'height':h},device_scale_factor=dsf)
-    pg.route('**/*',route); pg.add_init_script(INIT)
+    pg.route('**/*',route); pg.add_init_script(INIT); pg.add_init_script("window.__BOARD=%s" % (repr(os.environ['BOARD']) if os.environ.get('BOARD') else 'null'))
     pg.goto('file:///home/claude/juego-wartowns/index.html?dev=1&lang=es')
     return b,pg
 def run(setup_js,outdir,seconds,fps=30,warm=3.0,step_mult=1.0,hook=None):
@@ -53,10 +53,10 @@ def run(setup_js,outdir,seconds,fps=30,warm=3.0,step_mult=1.0,hook=None):
         b.close()
 def main2():
     import sys
-    setup="""()=>{ ['loginScreen','lobbyScreen','betScreen','boardChoiceScreen'].forEach(i=>{const e=document.getElementById(i); if(e) e.style.display='none';}); startGame('ffa'); players.forEach(p=>{p.isBot=true;p.active=true;}); }"""
+    setup="""()=>{ ['loginScreen','lobbyScreen','betScreen','boardChoiceScreen'].forEach(i=>{const e=document.getElementById(i); if(e) e.style.display='none';}); (window.__BOARD&&(profileStats.unlockedBoards=BOARD_CATALOG.map(b=>b.id),profileStats.equippedBoard=window.__BOARD)); startGame('ffa'); players.forEach(p=>{p.isBot=true;p.active=true;}); }"""
     run(setup,'/tmp/promo/clipB',float(sys.argv[1]))
 if __name__=='__main__' and len(sys.argv)>2 and sys.argv[2]=='B':
     main2(); sys.exit()
 if __name__=='__main__':
-    setup="""()=>{ ['loginScreen','lobbyScreen','betScreen','boardChoiceScreen'].forEach(i=>{const e=document.getElementById(i); if(e) e.style.display='none';}); startGame('ffa'); players.forEach(p=>{p.isBot=true;p.active=true;}); }"""
+    setup="""()=>{ ['loginScreen','lobbyScreen','betScreen','boardChoiceScreen'].forEach(i=>{const e=document.getElementById(i); if(e) e.style.display='none';}); (window.__BOARD&&(profileStats.unlockedBoards=BOARD_CATALOG.map(b=>b.id),profileStats.equippedBoard=window.__BOARD)); startGame('ffa'); players.forEach(p=>{p.isBot=true;p.active=true;}); }"""
     t=time.time(); run(setup,'/tmp/promo/clipA',float(sys.argv[1]) if len(sys.argv)>1 else 2); print(time.time()-t)
