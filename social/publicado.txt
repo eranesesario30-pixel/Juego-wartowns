@@ -20,3 +20,4 @@
 2026-12-14 historia_1129_2
 2026-12-14 historia_1130_4
 # PENDIENTE para el 15 dic: reel_partida_1214c e historia_partida_1214c (tablero navidad1, ya grabados). Publicalos primero y quita esta linea.
+2026-12-14 andy_video3_1214
