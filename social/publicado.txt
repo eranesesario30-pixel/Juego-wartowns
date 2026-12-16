@@ -29,3 +29,5 @@
 2026-12-15 reel_eventos_1129
 2026-12-15 historia_1128_5
 2026-12-15 historia_1128_6
+2026-12-15 reel_4jugadores_1215
+2026-12-15 historia_4jugadores_1215
