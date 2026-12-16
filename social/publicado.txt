@@ -34,3 +34,6 @@
 2026-12-16 reel_partida_1216a
 2026-12-16 historia_partida_1216a
 2026-12-16 historia_1128_4
+2026-12-16 reel_pase_1130
+2026-12-16 historia_1128_1
+2026-12-16 historia_1130_5
