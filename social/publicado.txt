@@ -26,3 +26,6 @@
 2026-12-15 reel_liga_1201
 2026-12-15 historia_1201_ta
 2026-12-15 historia_1201_tb
+2026-12-15 reel_eventos_1129
+2026-12-15 historia_1128_5
+2026-12-15 historia_1128_6
