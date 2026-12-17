@@ -45,3 +45,6 @@
 2026-12-17 reel_partida_1217a
 2026-12-17 historia_partida_1217a
 2026-12-17 historia_1208_a
+2026-12-17 reel_tableros_paises
+2026-12-17 historia_1208_b
+2026-12-17 historia_1210_d
