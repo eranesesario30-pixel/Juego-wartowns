@@ -11,7 +11,7 @@ libres=[t for t in tabs if t not in usados]
 if not libres: usados=[]; open(here+'/tableros_usados.txt','w').write(''); libres=tabs
 b=libres[0]; print('tablero:',b)
 shutil.rmtree('/tmp/promo/clipA',ignore_errors=True)
-modos=['ffa','2v2','1v1','ffa']; modo=modos[len(usados)%len(modos)]; print('modo:',modo)
+modos=['ffa','2v2','1v1']; modo=os.environ.get('MODE') or modos[len(usados)%len(modos)]; print('modo:',modo)
 env=dict(os.environ,BOARD=b,MODE=modo,SEEDN=nombre)
 subprocess.run(['python3','cap.py','8'],cwd=here,env=env,check=True,timeout=300)
 out=os.path.abspath(here+'/..')
