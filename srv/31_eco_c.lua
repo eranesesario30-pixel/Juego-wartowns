@@ -33,14 +33,16 @@ local function rpc_ad_claim(context, payload)
     local t = os.time()
     if (t - (tonumber(d.ads.last) or 0)) < AD_MIN_GAP then return false, "muy_rapido" end
     if d.ads.n >= AD_DAILY_MAX then return false, "tope_diario" end
-    local step = AD_LADDER[(d.ads.step % #AD_LADDER) + 1]
+    -- el paso de la escalera sale de cuantos videos lleva el dia: asi nunca se separan
+    d.ads.step = d.ads.n % #AD_LADDER
+    local step = AD_LADDER[d.ads.step + 1]
     local over = d.ads.n >= AD_DAILY_DIAMOND_LIMIT
     local out = {}
     if step[1] == "diamond" and not over then d.diamonds = d.diamonds + step[2]; out.diamonds = step[2]
     elseif step[1] == "diamond" then d.gold = d.gold + 100; out.gold = 100
     else d.gold = d.gold + step[2]; out.gold = step[2] end
     d.ads.n = d.ads.n + 1
-    d.ads.step = (d.ads.step + 1) % #AD_LADDER
+    d.ads.step = d.ads.n % #AD_LADDER
     d.ads.last = t
     return true, out
   end)
