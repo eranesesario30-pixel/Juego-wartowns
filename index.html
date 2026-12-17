@@ -16410,13 +16410,13 @@ const AdsBridge = (function(){
   return { isNative, init, preload, showRewarded };
 })();
 
-function playRewardedAdOrSimulate(onComplete){
+function playRewardedAdOrSimulate(onComplete, onFail){
   if(AdsBridge.isNative()){
     lobbyNote('Cargando anuncio…');
     AdsBridge.showRewarded().then(ok=>{
       if(ok) onComplete();
-      else lobbyToast('No hay anuncio disponible ahora. Inténtalo en un momento.');
-    });
+      else { try{ if(onFail) onFail(); }catch(e){} lobbyToast('No hay anuncio disponible ahora. Inténtalo en un momento.'); }
+    }, ()=>{ try{ if(onFail) onFail(); }catch(e){} });
   } else if(IN_SANDBOX_PREVIEW){
     simulateAdDelay(onComplete);   // solo en la vista previa de pruebas
   } else {
@@ -19501,11 +19501,18 @@ function renderAdPath(){
   applyGameImages();
 }
 
+let _adBusy = false, _adLastDone = 0, _adBusyTimer = null;
+function _adRelease(markDone){ _adBusy = false; if(markDone) _adLastDone = Date.now(); if(_adBusyTimer){ clearTimeout(_adBusyTimer); _adBusyTimer = null; } }
 function watchAdStep(){
+  // Un solo video a la vez: un toque que se repite (o que atraviesa el anuncio al cerrarlo) no puede cobrar otro paso
+  if(_adBusy || (Date.now() - _adLastDone) < 4000) return;
   if(adPathState().over){ lobbyToast('Ya viste los 8 videos de hoy. Vuelve mañana 🎁'); return; }
   const step = AD_LADDER[adLadderStep];
   if(!step) return;
+  _adBusy = true;
+  _adBusyTimer = setTimeout(()=>_adRelease(false), 180000);
   playRewardedAdOrSimulate(async ()=>{
+   try{
     sfxCoin();
     // El servidor lleva el paso de la escalera, el tope de diamantes del día y el ritmo mínimo entre videos
     const r = await ECO.act('eco_ad_claim', {});
@@ -19524,7 +19531,8 @@ function watchAdStep(){
     renderAdLadder();
     renderAdPath();
     adPathScrollToCurrent(true);
-  });
+   } finally { _adRelease(true); }
+  }, ()=>_adRelease(false));
 }
 
 /* ---------- Amigos ---------- */
