@@ -4,3 +4,4 @@ navidad1
 navidad2
 nb_vikingos
 nb_piratas
+nb_castillo
