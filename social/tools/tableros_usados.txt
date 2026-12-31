@@ -8,3 +8,4 @@ nb_castillo
 nb_cyberpunk
 nb_oeste
 nb_selva
+nb_aurora
