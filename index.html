@@ -22318,7 +22318,7 @@ function secureInt(n){ try{ const a = new Uint32Array(1); let x; do{ crypto.getR
    Para empezar la Navidad: poner ON:true y subir. Se apaga solo el 7 de enero.
    El Calendario de Adviento abre una puerta por día del 1 al 24 de diciembre;
    los días que se pierda se pueden abrir después. */
-const XMAS = { ON:true, previewDay:null }; // ON:true = programada: se activa sola del 1 de diciembre al 6 de enero
+const XMAS = { ON:false, previewDay:null }; // ON:false = Navidad apagada (nieve, luces, Adviento, icono y objetos); ON:true = se activa sola del 1 de diciembre al 6 de enero
 function xmasNow(){ try{ return new Date(ECO.now()); }catch(e){ return new Date(); } }   // reloj del servidor; el DIA se lee en la hora local de cada jugador (getMonth/getDate)
 function xmasLocalDate(n){ n = n||xmasNow(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'); }
 function xmasAmbiente(){
